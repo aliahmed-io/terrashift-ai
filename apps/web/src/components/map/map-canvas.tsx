@@ -333,7 +333,7 @@ export function MapCanvas({
   compareMode = false,
   basemapSource = "s2",
   center = [46.745, 24.835],
-  zoom = 12.5,
+  zoom = 10.8,
   onCameraMove,
   layerOpacity = 0.55,
   classFilter = "all",
@@ -408,22 +408,29 @@ export function MapCanvas({
     [],
   );
 
-  const syncMaps = useCallback((source: maplibregl.Map, target: maplibregl.Map) => {
-    let active = false;
-    const onMove = () => {
-      if (active) return;
-      active = true;
-      target.jumpTo({
-        center: source.getCenter(),
-        zoom: source.getZoom(),
-        bearing: 0,
-        pitch: 0,
-      });
-      active = false;
+  const syncMapPair = useCallback((mapA: maplibregl.Map, mapB: maplibregl.Map) => {
+    let syncing = false;
+    const sync = (source: maplibregl.Map, target: maplibregl.Map) => {
+      if (syncing) return;
+      syncing = true;
+      try {
+        target.jumpTo({
+          center: source.getCenter(),
+          zoom: source.getZoom(),
+          bearing: 0,
+          pitch: 0,
+        });
+      } finally {
+        syncing = false;
+      }
     };
-    source.on("move", onMove);
+    const onMoveA = () => sync(mapA, mapB);
+    const onMoveB = () => sync(mapB, mapA);
+    mapA.on("move", onMoveA);
+    mapB.on("move", onMoveB);
     return () => {
-      source.off("move", onMove);
+      mapA.off("move", onMoveA);
+      mapB.off("move", onMoveB);
     };
   }, []);
 
@@ -909,10 +916,16 @@ export function MapCanvas({
 
   const centerLon = center[0];
   const centerLat = center[1];
+  const prevCameraRef = useRef<{ lon: number; lat: number; zoom: number } | null>(null);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    const prev = prevCameraRef.current;
+    prevCameraRef.current = { lon: centerLon, lat: centerLat, zoom };
+    if (!prev) return;
+    if (prev.lon === centerLon && prev.lat === centerLat && prev.zoom === zoom) return;
+
     map.flyTo({
       center: [centerLon, centerLat],
       zoom,
@@ -999,8 +1012,7 @@ export function MapCanvas({
 
     compareMapRef.current = compareMap;
 
-    const cleanSync1 = syncMaps(mapRef.current, compareMap);
-    const cleanSync2 = syncMaps(compareMap, mapRef.current);
+    const cleanSync = syncMapPair(mapRef.current, compareMap);
 
     const ro = new ResizeObserver(() => {
       compareMap.resize();
@@ -1014,12 +1026,11 @@ export function MapCanvas({
 
     return () => {
       ro.disconnect();
-      cleanSync1();
-      cleanSync2();
+      cleanSync();
       compareMap.remove();
       compareMapRef.current = null;
     };
-  }, [compareMode, syncMaps]);
+  }, [compareMode, syncMapPair]);
 
   useEffect(() => {
     if (appliedYearT2Ref.current === yearT2) return;

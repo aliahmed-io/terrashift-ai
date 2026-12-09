@@ -143,7 +143,7 @@ export function StitchCommandDeck() {
             }
           }}
           center={corridorCenter}
-          zoom={12.5}
+          zoom={10.8}
           compareMode={viewMode === "compare" || currentEffect.id === "split"}
           effectRasterUrl={getRasterUrl(currentEffect.id)}
           effectBbox={activeCorridor.bbox}

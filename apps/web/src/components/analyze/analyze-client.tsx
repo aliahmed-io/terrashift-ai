@@ -269,7 +269,7 @@ export function AnalyzeClient() {
             }
           }}
           center={corridorCenter}
-          zoom={12.5}
+          zoom={10.8}
           compareMode={viewMode === "compare" || currentLayer.id === "split"}
           effectRasterUrl={getRasterUrl(currentLayer.id, debouncedThreshold)}
           effectBbox={activeCorridor.bbox}
