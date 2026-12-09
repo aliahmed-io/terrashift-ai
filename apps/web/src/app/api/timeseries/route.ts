@@ -1,3 +1,4 @@
+import { getMlServiceUrl } from "@/lib/ml-service";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { calculatePolygonAreaKm2 } from "@/lib/tiles";
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { polygon, yearT1 = 2017, yearT2 = 2024 } = parsed.data;
-  const mlUrl = process.env["ML_SERVICE_URL"] ?? "http://127.0.0.1:8000";
+  const mlUrl = getMlServiceUrl();
 
   try {
     const res = await fetch(`${mlUrl}/v1/timeseries`, {

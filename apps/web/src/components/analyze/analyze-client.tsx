@@ -10,8 +10,22 @@ import type { RasterStatusInfo } from "@/components/map/map-canvas";
 const MapCanvas = dynamic(() => import("@/components/map/map-canvas").then((m) => m.MapCanvas), {
   ssr: false,
   loading: () => (
-    <div className="flex size-full items-center justify-center bg-[#0B0F17] font-mono text-xs tracking-wider text-white/50 uppercase">
-      Initializing Orbital Map Engine...
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading satellite map canvas"
+      className="relative size-full overflow-hidden bg-[#0B0F17]"
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_45%_45%,rgba(34,181,103,0.08),transparent_55%)]" />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="h-44 w-64 animate-pulse rounded-lg border border-dashed border-[#3b82f6]/40 bg-[#3b82f6]/5" />
+      </div>
+      <div className="absolute bottom-8 left-8 flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 backdrop-blur-sm">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#22b567]" />
+        <span className="font-mono text-[11px] tracking-wider text-white/70 uppercase">
+          Loading Sentinel-2 Map Tiles
+        </span>
+      </div>
     </div>
   ),
 });
@@ -125,12 +139,43 @@ export function AnalyzeClient() {
   };
 
   const handleRunLiveInference = async () => {
+    type StreamPayload = {
+      stage?: string;
+      result?: { change_percentage?: number };
+      error?: { code?: string; message?: string };
+    };
+
+    const applyPayload = (payload: StreamPayload) => {
+      if (payload.error?.message) {
+        setStatusMessage(`Notice: ${payload.error.message}`);
+        return;
+      }
+      if (payload.stage) {
+        setStatusMessage(payload.stage);
+      }
+      if (payload.result?.change_percentage !== undefined) {
+        setLiveChangePct(payload.result.change_percentage);
+      }
+    };
+
+    const consumeLine = (line: string) => {
+      if (!line.startsWith("data: ")) return;
+      try {
+        applyPayload(JSON.parse(line.slice(6)) as StreamPayload);
+      } catch {
+        // Ignore a malformed frame; the next complete frame supersedes it.
+      }
+    };
+
     setIsRunning(true);
     setStatusMessage("Streaming Sentinel-2 10-band inference...");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 90_000);
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           polygon: effectivePolygon,
           yearT1: 2017,
@@ -140,40 +185,32 @@ export function AnalyzeClient() {
           modelType: selectedModel,
         }),
       });
-      if (res.ok && res.body) {
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let done = false;
-        while (!done) {
-          const chunk = await reader.read();
-          done = chunk.done;
-          if (chunk.value) {
-            const text = decoder.decode(chunk.value);
-            const lines = text.split("\n");
-            for (const line of lines) {
-              if (line.startsWith("data: ")) {
-                const payload = JSON.parse(line.slice(6)) as {
-                  stage?: string;
-                  result?: { change_percentage?: number };
-                  error?: { code?: string; message?: string };
-                };
-                if (payload.error?.message) {
-                  setStatusMessage(`Notice: ${payload.error.message}`);
-                }
-                if (payload.stage) {
-                  setStatusMessage(payload.stage);
-                }
-                if (payload.result?.change_percentage !== undefined) {
-                  setLiveChangePct(payload.result.change_percentage);
-                }
-              }
-            }
-          }
+      if (!res.body) {
+        setStatusMessage("Inference backend returned no data.");
+        return;
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let done = false;
+      while (!done) {
+        const chunk = await reader.read();
+        done = chunk.done;
+        if (chunk.value) {
+          buffer += decoder.decode(chunk.value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          lines.forEach(consumeLine);
         }
+      }
+      consumeLine(buffer);
+      if (!res.ok) {
+        setStatusMessage((prev) => prev ?? `Inference service error (${res.status}).`);
       }
     } catch {
       setStatusMessage("Inference stream disconnected.");
     } finally {
+      window.clearTimeout(timeout);
       setIsRunning(false);
     }
   };

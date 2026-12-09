@@ -1,3 +1,4 @@
+import { getMlServiceUrl } from "@/lib/ml-service";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
   const month = (data.month ?? "Jul") as MonthLabel;
   const threshold = data.threshold ?? 0.45;
 
-  const mlUrl = process.env["ML_SERVICE_URL"] ?? "http://127.0.0.1:8000";
+  const mlUrl = getMlServiceUrl();
 
   try {
     const mlRes = await fetch(`${mlUrl}/v1/corridor/telemetry`, {

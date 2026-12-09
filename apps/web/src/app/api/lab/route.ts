@@ -1,3 +1,4 @@
+import { getMlServiceUrl } from "@/lib/ml-service";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const runtime = "nodejs";
@@ -9,7 +10,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request payload" }, { status: 422 });
   }
 
-  const mlUrl = process.env["ML_SERVICE_URL"] ?? "http://127.0.0.1:8000";
+  const mlUrl = getMlServiceUrl();
 
   try {
     const res = await fetch(`${mlUrl}/v1/lab/analyze`, {

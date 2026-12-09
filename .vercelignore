@@ -1,0 +1,25 @@
+# Exclude heavy ML venvs, caches, and generated PDF/ZIP/PPTX deliverables from Vercel upload
+services/
+.venv/
+node_modules/
+apps/web/node_modules/
+apps/web/.next/
+.git/
+Blackboard_Submissions/
+TerraShift_PDF_Only_Share/
+TerraShift_PDF_Only_Share.zip
+reports/senior_project/
+reports/senior_project_i_rubric/
+reports/senior_project_i_deliverables/
+reports/visual_diagnostics/
+poster_assets/
+rubric/
+scripts/
+docs/
+*.pdf
+*.pptx
+*.zip
+*.rar
+*.png
+*.jpg
+!apps/web/public/**

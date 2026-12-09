@@ -1,9 +1,10 @@
+import { getMlServiceUrl } from "@/lib/ml-service";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  const mlUrl = process.env["ML_SERVICE_URL"] ?? "http://127.0.0.1:8000";
+  const mlUrl = getMlServiceUrl();
   try {
     const res = await fetch(`${mlUrl}/v1/model/weights`, {
       method: "GET",

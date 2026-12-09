@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import React, { useState, type ReactNode } from "react";
 import { useAoi, CORRIDOR_PROFILES, TIMELINE_MONTHS, TIMELINE_YEARS, type CorridorId } from "@/lib/aoi-context";
 import type { RasterStatusInfo } from "@/components/map/map-canvas";
+import { BackendStatusBanner } from "@/components/backend-status-banner";
 
 const STUDIO_LINKS = [
   { href: "/", label: "Overview" },
@@ -295,6 +296,7 @@ export function StudioShell({
   return (
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-white font-sans text-[#1c1f23] antialiased select-none">
       <StudioNav rightSlot={rightSlot} />
+      <BackendStatusBanner />
       <main className="relative flex-1 overflow-hidden bg-[#f6f7f9]">{children}</main>
       {showTimelineBar && <StudioTimelineBar />}
     </div>

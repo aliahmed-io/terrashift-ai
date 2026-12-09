@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
+import { getMlServiceUrl } from "@/lib/ml-service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,34 +47,36 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     });
   }
 
-  const mlUrl = process.env["ML_SERVICE_URL"] ?? "http://127.0.0.1:8000";
+  const mlUrl = getMlServiceUrl();
 
-  try {
-    const mlRes = await fetch(
-      `${mlUrl}/v1/render/${encodeURIComponent(corridorId)}/${encodeURIComponent(effect)}?year_t1=${yearT1}&year_t2=${yearT2}&threshold=${threshold}&split_ratio=${splitRatio}`,
-      {
-        headers: { Accept: "image/jpeg, image/*" },
-        signal: AbortSignal.timeout(2500),
-      },
-    );
-
-    if (mlRes.ok) {
-      const buffer = await mlRes.arrayBuffer();
-      if (RASTER_CACHE.size > 120) {
-        const oldestKey = RASTER_CACHE.keys().next().value;
-        if (oldestKey) RASTER_CACHE.delete(oldestKey);
-      }
-      RASTER_CACHE.set(cacheKey, { buffer, origin: "ml-engine", ts: Date.now() });
-      return new NextResponse(buffer, {
-        headers: {
-          "Content-Type": "image/jpeg",
-          "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
-          "X-Raster-Origin": "ml-engine",
+  if (mlUrl) {
+    try {
+      const mlRes = await fetch(
+        `${mlUrl}/v1/render/${encodeURIComponent(corridorId)}/${encodeURIComponent(effect)}?year_t1=${yearT1}&year_t2=${yearT2}&threshold=${threshold}&split_ratio=${splitRatio}`,
+        {
+          headers: { Accept: "image/jpeg, image/*" },
+          signal: AbortSignal.timeout(2500),
         },
-      });
+      );
+
+      if (mlRes.ok) {
+        const buffer = await mlRes.arrayBuffer();
+        if (RASTER_CACHE.size > 120) {
+          const oldestKey = RASTER_CACHE.keys().next().value;
+          if (oldestKey) RASTER_CACHE.delete(oldestKey);
+        }
+        RASTER_CACHE.set(cacheKey, { buffer, origin: "ml-engine", ts: Date.now() });
+        return new NextResponse(buffer, {
+          headers: {
+            "Content-Type": "image/jpeg",
+            "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+            "X-Raster-Origin": "ml-engine",
+          },
+        });
+      }
+    } catch {
+      // Fall through to sample fallback on timeout or connection refused
     }
-  } catch {
-    // Fall through to sample fallback on timeout or connection refused
   }
 
   // Safe fallback to local sample

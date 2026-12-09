@@ -1,6 +1,7 @@
+import { getMlServiceUrl } from "@/lib/ml-service";
 import { NextRequest, NextResponse } from "next/server";
 
-const ML_URL = process.env.ML_SERVICE_URL ?? "http://127.0.0.1:8000";
+const ML_URL = getMlServiceUrl();
 
 export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as {

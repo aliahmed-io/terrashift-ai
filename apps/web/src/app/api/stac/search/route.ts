@@ -1,3 +1,4 @@
+import { getMlServiceUrl } from "@/lib/ml-service";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid search parameters", details: parsed.error.issues }, { status: 400 });
     }
 
-    const mlUrl = process.env["ML_SERVICE_URL"] ?? "http://127.0.0.1:8000";
+    const mlUrl = getMlServiceUrl();
     const res = await fetch(`${mlUrl}/v1/stac/search`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
