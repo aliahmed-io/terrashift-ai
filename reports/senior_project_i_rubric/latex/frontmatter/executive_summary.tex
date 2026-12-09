@@ -1,0 +1,15 @@
+\chapter*{Executive Summary}
+\addcontentsline{toc}{chapter}{Executive Summary (CLO1.1)}
+\begin{tcolorbox}[terrabox,title={TerraShift AI v6.1 --- Verified Executive Highlights (allow\_synthetic=False)}]
+\textbf{79.2\% Pooled / 82.5\% Macro F1} (100\% Recall, 19/19 events) $\cdot$ \textbf{-91.2\% Desert False Alarms} (114 $\rightarrow$ 10 FPs, 0 Control-Zone Hits) $\cdot$ \textbf{5-Day Tactical Autonomy} (53.5\% / 64.1\% F1) $\cdot$ \textbf{1.485 s CPU / 301 MB RAM / \$0 GPU Cost} across \textbf{91.19 $\text{km}^2$} (4 Saudi Corridors).
+\end{tcolorbox}
+
+Rapid urban expansion, giga-project earthworks, and large-scale afforestation under Saudi Vision 2030 and the Saudi Green Initiative (SGI) require automated, verifiable satellite monitoring across millions of square kilometers of hyper-arid terrain \citep{vision2030ksa}. However, conventional deep-learning change detectors and global Earth-observation foundation models fail severely in desert biomes: high-albedo limestone regolith, seasonal solar-angle shifts, windblown sand, and coastal sabkha moisture trigger massive false-alarm volumes while obscuring real construction.
+
+TerraShift AI addresses this domain gap through a verified two-tier, CPU-native geospatial intelligence platform. Tier 1 (TerraShift v6.0 Hybrid, alphaearth\_hybrid) fuses bi-temporal Siamese U-Net spatial boundaries with authenticated 64-dimensional Google AlphaEarth V1 annual embeddings and directional Sentinel-2 Level-2A physical spectral guards ($\Delta\text{NDBI}$ $\ge$ +0.025 and |$\Delta\text{NDVI}$| $\ge$ 0.12) for strategic annual auditing. Tier 2 (TerraShift v5.1 Tactical, siamese\_tuned\_filtered) operates directly on 5-day Copernicus Sentinel-2 L2A STAC streams with zero Google Earth Engine latency, delivering rapid sub-monthly alerts for municipal inspectors.
+
+Evaluated under a strict localization-aware 1-to-1 bipartite matching protocol across four multi-biome Saudi corridors totaling 91.19 $\text{km}^2$ (Riyadh ROSHN Sedra, Jeddah North Obhur, Al-Jouf Wadi As-Sirhan, and the zero-tuning held-out Al-Kharj Industrial corridor; 19 ground-truth events and 4 undisturbed Negative Control Zones; allow\_synthetic=False), TerraShift v6.0 Hybrid achieves 79.2\% Pooled Event F1 (82.5\% Macro Event F1), 100.0\% Recall (19/19 events), 0 Negative Control Zone hits, and a 91.2\% reduction in false alarms compared to an untuned Siamese U-Net (114 down to 10 false positives). By contrast, standalone Google AlphaEarth V1 achieves 27.0\% Pooled F1 (90 FPs, 23 desert control hits) and standalone Google Dynamic World V1 achieves 19.7\% Pooled F1 (31.6\% Recall).
+
+Engineered as a seven-workspace production web platform (Next.js 16, MapLibre GL WebGL, FastAPI, PyTorch CPU), TerraShift AI executes full corridor inference and exact WGS84 geodesic polygonization in 1.485 seconds on a standard laptop CPU within 301 MB RAM at \$0 recurring cloud GPU cost. Alongside core change detection, the platform integrates BFAST 2017--2030 urban growth forecasting, IPCC Tier-1 four-pool carbon and $\Delta\text{LST}$ urban cooling accounting, and one-click audit-grade PDF/GeoJSON reporting.
+
+\newpage

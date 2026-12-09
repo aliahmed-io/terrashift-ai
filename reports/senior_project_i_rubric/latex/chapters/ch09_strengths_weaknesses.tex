@@ -1,0 +1,37 @@
+\chapter{Discussion of Project's Strengths and Weaknesses}
+\label{ch:ch09_strengths_weaknesses}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 11 (5\%)}\vspace{0.4cm}
+
+\section{Verified Technical and Operational Strengths}
+\label{sec:sw_strengths}
+TerraShift AI demonstrates five empirically validated strengths that differentiate it from both academic prototypes and global foundation-model APIs:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Breakthrough Desert False-Alarm Suppression:} Cuts false positives by 91.2\% (114 $\rightarrow$ 10 FPs) with 0 alerts across all four undisturbed desert and coastal sabkha Negative Control Zones, outperforming standalone Google AlphaEarth V1 (+52.2 percentage points Pooled F1) and Google Dynamic World V1 (+59.5 percentage points).
+  \item \textbf{100\% Event Recall Including Held-Out Generalization:} Detects 19/19 ground-truth events across four distinct Saudi biomes, including 84.2\% Hybrid F1 and 100\% Recall on the zero-tuning held-out Al-Kharj Industrial corridor.
+  \item \textbf{Dual-Tier Operational Flexibility:} Pairs Tier-1 Annual Strategic Auditing (v6.0 Hybrid) with Tier-2 5-Day Tactical Monitoring (v5.1 L2A) so municipalities never wait 12 months for actionable alerts.
+  \item \textbf{Commodity CPU Accessibility (\$0 GPU Cost):} Executes end-to-end inference and geodesic vectorization in 1.485 s within 301 MB RAM on standard laptops, removing cloud GPU financial barriers.
+  \item \textbf{Production Engineering Discipline:} Full 7-workspace Next.js 16 + FastAPI stack passing all CI gates (0 lint warnings, 32 Pytest + 8 Vitest tests, strict TypeScript/Pydantic typing, WCAG 2.1 AA).
+\end{itemize}
+
+\section{Candid Weaknesses, Limitations, and Mitigation Plan}
+\label{sec:sw_weaknesses}
+Objective engineering appraisal requires candidly documenting current system limitations and pairing each weakness with a concrete Phase II mitigation plan (Table 9.1).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Critical Appraisal of Project Weaknesses, Root Causes, and Engineering Mitigations.}
+\label{tab:weaknesses}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{Weakness / Limitation} & \textbf{Technical Root Cause \& Operational Impact} & \textbf{Planned Phase II Mitigation} \\
+\midrule
+10 m Optical GSD Resolution Ceiling & Free Sentinel-2 imagery (10 m/px) cannot resolve sub-10 m micro-structures (e.g., single-room annexes or narrow boundary fences). & Integrate optional on-demand PlanetScope (3 m) and Maxar (30 cm) commercial tasking pass-through for high-priority municipal parcels. \\
+Optical Occlusion (Clouds \& Dust) & Severe haboob dust storms and winter cloud decks temporarily obscure passive optical bands. & Fuse Copernicus Sentinel-1 C-band Synthetic Aperture Radar (SAR) backscatter for all-weather, day/night structural change detection. \\
+Annual AlphaEarth V1 Publication Lag & Google AlphaEarth V1 embeddings update once per calendar year, restricting Tier-1 Hybrid to annual strategic audits. & Operationalize Tier-2 v5.1 (5-day L2A) for tactical alerts and adopt sub-annual foundation embeddings as GEE releases quarterly updates. \\
+Team-Curated Coarse Reference Boxes & The 19 ground-truth parcels across 91.19 $\text{km}^2$ were delineated internally as coarse bounding boxes rather than official municipal cadastres. & Partner with Riyadh/Jeddah Amanat and KACST to benchmark against independently surveyed cadastral polygons across >500 $\text{km}^2$. \\
+10 Residual Peri-Urban False Positives & Highly heterogeneous construction staging yards and seasonal fallow transitions still produce 10 residual false alerts (65.5\% Pooled P). & Incorporate temporal persistence filtering across 3 consecutive 5-day Sentinel-2 passes to reject transient staging disturbances. \\
+\bottomrule
+\end{tabular}
+\end{table}

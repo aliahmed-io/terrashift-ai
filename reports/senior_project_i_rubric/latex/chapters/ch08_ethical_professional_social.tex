@@ -1,0 +1,23 @@
+\chapter{Ethical, Professional, and Social Issues}
+\label{ch:ch08_ethical_professional_social}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 10 (5\%)}\vspace{0.4cm}
+
+\section{Privacy by Physics, Data Sovereignty, and KSA PDPL Compliance}
+\label{sec:ethics_privacy}
+Satellite monitoring raises legitimate societal questions regarding citizen privacy and national data sovereignty. TerraShift AI is privacy-preserving by physical design: Copernicus Sentinel-2 operates at 10-meter Ground Sampling Distance (100 $\text{m}^2$ per pixel), making it physically impossible to identify individual persons, facial features, or vehicle license plates. No personally identifiable information (PII) is ingested, stored, or transmitted. For institutional deployments, the architecture supports full compliance with the Saudi Personal Data Protection Law (PDPL) \citep{sdaia2023pdpl} and Communications, Space \& Technology Commission (CST) data-residency rules via air-gapped sovereign hosting in KSA cloud zones (AWS Bahrain, GCP Dammam, or CNTXT).
+
+\section{Scientific Integrity and Anti-Fabrication Standards}
+\label{sec:ethics_integrity}
+In accordance with the ACM/IEEE-CS Software Engineering Code of Ethics \citep{acm2018ethics}, TerraShift AI enforces strict scientific honesty across every benchmark and interface:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Zero Synthetic Fabrication (allow\_synthetic=False):} The EarthEngineManager raises a hard RuntimeError rather than substituting synthetic fallback tensors whenever genuine GEE credentials or verified caches are absent.
+  \item \textbf{Zero Label Leakage:} Supervised calibration on the 19 coarse reference bounding boxes was explicitly prohibited, and Al-Kharj (28.18 $\text{km}^2$) was preserved as a frozen-hyperparameter held-out generalization corridor.
+  \item \textbf{Transparent Reporting:} Both Pooled (Micro) and Macro F1 metrics are published side-by-side, and ground-truth provenance (team-curated coarse parcel bounding boxes vs. official municipal cadastres) is disclosed transparently.
+\end{itemize}
+
+\section{Algorithmic Accountability, XAI, and Societal Impact}
+\label{sec:ethics_social}
+Automated land-enforcement tools must never operate as unquestioned decision makers because false positives can trigger unjustified legal citations or financial penalties. TerraShift AI embeds human-in-the-loop accountability through Grad-CAM++ visual heatmaps \citep{chattopadhay2018gradcampp}, 10-band spectral attribution charts, and raw T1/T2 visual plates inside every exported PDF dossier, ensuring licensed municipal surveyors verify every alert before enforcement action.
+
+Socially and environmentally, democratizing zero-GPU satellite intelligence equips regional municipalities, water regulators (MEWA), and Saudi Green Initiative planners with equitable access to planetary monitoring---helping curb unsustainable groundwater extraction in Al-Jouf, accelerate urban cooling (-3.8 $^\circ\text{C}$ canopy mitigation), and verify sustainable Vision 2030 urban development.

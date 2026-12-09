@@ -1,0 +1,37 @@
+\chapter{Literature Review and Research Gap Analysis}
+\label{ch:ch02_literature_review}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 3 (5\%, CLO2.1)}\vspace{0.4cm}
+
+\section{Deep Bi-Temporal Change Detection Architectures}
+\label{sec:lit_siamese}
+Deep convolutional architectures transformed remote sensing change detection by replacing hand-crafted radiometric differencing with learned spatial-contextual representations. Daudt et al. \citep{daudt2018fully,daudt2018urban} introduced Fully Convolutional Siamese networks (FC-EF, FC-Siam-Conc, and FC-Siam-Diff) alongside the Onera Satellite Change Detection (OSCD) multispectral benchmark, demonstrating that weight-shared encoders extract aligned bi-temporal features before decoding change masks. Subsequent transformer and attention architectures such as STANet (LEVIR-CD) \citep{chen2020spatial} and ChangeFormer \citep{bandara2022transformer} improved long-range spatial reasoning on sub-meter RGB urban datasets.
+
+Despite strong scores on temperate benchmarks, purely visual Siamese networks suffer severe domain shift over arid landscapes: without explicit physical short-wave infrared (SWIR) grounding, encoder activations conflate seasonal sand albedo fluctuations and shadow geometry with structural construction.
+
+\section{Planetary Foundation Models and Global Land-Cover Products}
+\label{sec:lit_foundation}
+Recent Earth observation research has shifted toward planetary-scale foundation models hosted on cloud platforms such as Google Earth Engine \citep{gorelick2017gee}. Brown et al. \citep{brown2022dynamicworld} released Dynamic World V1, a near-real-time 10 m Sentinel-2 land-use/land-cover (LULC) segmentation model classifying pixels into nine semantic classes. More recently, Google DeepMind introduced AlphaEarth Foundations V1 \citep{brown2025alphaearth}, compressing multi-sensor optical, radar, and climate observations into unified 64-dimensional annual embedding vectors at 10 m resolution. Early arid-zone studies \citep{manikandan2026alphaearth} confirmed AlphaEarth's rich semantic expressiveness for land-cover mapping in Saudi Arabia, but also noted sensitivity to uncalibrated cosine thresholds and its annual-only publication cadence.
+
+\section{Spectral Physics, Time-Series Breakpoints, and Carbon Accounting}
+\label{sec:lit_physics}
+Classical remote sensing physics offers domain-invariant radiometric anchors that complement neural representations. The Normalized Difference Built-Up Index (NDBI) \citep{zha2003use} exploits SWIR-1 (1610 nm) versus NIR (842 nm) reflectance to isolate impervious asphalt, concrete, and graded mineral pads, while the Normalized Difference Vegetation Index (NDVI) \citep{rouse1974monitoring} tracks chlorophyll absorption in irrigated crops and urban parks. For multi-year trajectory analysis, Verbesselt et al. \citep{verbesselt2010bfast} formulated BFAST (Breaks For Additive Season and Trend) to decompose satellite time series into seasonal, trend, and structural breakpoint components. Finally, translating detected vegetation gain into auditable climate metrics follows the 2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories \citep{ipcc2019refinement}, alongside Grad-CAM++ \citep{chattopadhay2018gradcampp} for interpretable neural attribution.
+
+\section{Comparative Synthesis and Research Gaps}
+\label{sec:lit_gaps}
+Synthesizing the literature reveals three critical gaps that prevent direct operational deployment of existing satellite AI tools in Saudi Arabia (summarized in Table 2.1). TerraShift AI is explicitly architected to close all three gaps simultaneously.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Comparative Literature Synthesis and Identified Arid-Zone Research Gaps.}
+\label{tab:lit_gaps}
+\begin{tabular}{@{}p{0.20\textwidth}p{0.35\textwidth}p{0.35\textwidth}@{}}
+\toprule
+\textbf{Gap ID \& Dimension} & \textbf{Existing Literature Limitation} & \textbf{TerraShift AI Solution} \\
+\midrule
+Gap 1: Desert False Alarms & Standalone Siamese U-Net \citep{daudt2018fully} and AlphaEarth V1 \citep{brown2025alphaearth} react to sand albedo, sabkha moisture, and BRDF shifts (90--114 FPs). & Hybrid fusion of Siamese boundaries + 64-D AlphaEarth embeddings + directional L2A physical guards ($\Delta\text{NDBI}$ / $\Delta\text{NDVI}$): -91.2\% FPs, 0 desert control hits. \\
+Gap 2: Annual vs. Tactical Cadence & Foundation embeddings \citep{brown2025alphaearth} publish once per year, leaving municipal inspectors blind for up to 12 months. & Dual-tier architecture: Tier-1 Annual Hybrid (79.2\% F1) paired with Tier-2 5-Day Sentinel-2 L2A Tactical engine (53.5\% Pooled / 64.1\% Macro F1, zero GEE wait). \\
+Gap 3: Blurred Boundaries \& Unclipped Area & Coarse pixel heatmaps and rotated UTM raster windows inflate area estimates (>100\% AOI) and reward sprawling blobs. & Connected-component vectorization, exact WGS84 AOI geometric clipping with pyproj.Geod ellipsoidal area, and localization-aware 1-to-1 bipartite evaluation. \\
+\bottomrule
+\end{tabular}
+\end{table}

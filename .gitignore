@@ -53,3 +53,9 @@ Thumbs.db
 .env.production.local
 *.pem
 *.key
+
+.vercel
+
+# Local share archives (>100MB)
+TerraShift_PDF_Only_Share.zip
+TerraShift_PDF_Only_Share/

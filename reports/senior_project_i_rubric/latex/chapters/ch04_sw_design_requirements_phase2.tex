@@ -1,0 +1,168 @@
+\chapter{Software Design for Requirements Engineering (Phase 2 SRS)}
+\label{ch:ch04_sw_design_requirements_phase2}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 5 (10\%, CLO2.2--2.3 — Blackboard Phase 2 CSE327 SRS)}\vspace{0.4cm}
+
+\section{Stakeholder Analysis and Target User Personas}
+\label{sec:srs_personas}
+Adhering to ISO/IEC/IEEE 29148:2018 \citep{ieee29148} and the CSE327 Software Requirements Specification methodology \citep{sommerville2016software}, system requirements are anchored in three real-world Saudi operational personas operating under a unified Geospatial Analyst primary actor role (Table 4.1).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Target User Personas, Operational Goals, Pain Points, and Use Case Mapping.}
+\label{tab:personas}
+\begin{tabular}{@{}p{0.20\textwidth}p{0.29\textwidth}p{0.31\textwidth}p{0.11\textwidth}@{}}
+\toprule
+\textbf{Persona \& Role} & \textbf{Operational Goal} & \textbf{Core Pain Point} & \textbf{Use Cases} \\
+\midrule
+Faisal Al-Subaie (36) — Senior City Planner, ROSHN Sedra (Riyadh) & Track new roads, earthworks, and housing pads across ROSHN Sedra; export clean GeoJSON/PDF files. & Drone photography takes 6 weeks to schedule and stitch; standard satellite tools trigger dozens of false alerts on bare limestone. & UC-1, UC-2, UC-5 \\
+Noura Al-Ghamdi (31) — Environmental \& Ag. Auditor, Green Riyadh / MEWA & Monitor circular center-pivot irrigation in Al-Jouf and urban tree planting in Riyadh; quantify carbon \& cooling. & Field visits across massive desert farms are slow and expensive; existing tools cannot translate NDVI into IPCC carbon tons. & UC-1, UC-2, UC-4 \\
+Mazen Al-Zahrani (41) — Environmental Compliance Specialist, NCEC & Monitor coastal sabkha mudflats in Jeddah and industrial logistics in Al-Kharj for regulatory compliance. & Global AI models mistake dry sand or wet coastal sabkha for illegal construction, causing wasted field inspection trips. & UC-3, UC-4, UC-6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Use Case Model, Traceability Matrix (FR x UC), and Specifications}
+\label{sec:srs_usecases}
+Six goal-level use cases (UC-1 through UC-6) formalize end-to-end user interactions across the platform (Figure 4.1). Table 4.2 maps Functional Requirements (rows) to Use Cases (columns), and Table 4.3 provides full Use Case descriptions including actors, preconditions, main flows, and verification tests/constraints.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Requirements Traceability Matrix (Functional Requirements as Rows x Use Cases as Columns).}
+\label{tab:fr_uc_matrix}
+\begin{tabular}{@{}p{0.36\textwidth}p{0.09\textwidth}p{0.09\textwidth}p{0.09\textwidth}p{0.09\textwidth}p{0.09\textwidth}p{0.09\textwidth}@{}}
+\toprule
+\textbf{Req ID \& Title} & \textbf{UC-1} & \textbf{UC-2} & \textbf{UC-3} & \textbf{UC-4} & \textbf{UC-5} & \textbf{UC-6} \\
+\midrule
+FR-01: Spatial AOI Delineation & X & X & --- & X & X & X \\
+FR-02: Bitemporal STAC \& GEE Ingest & X & X & X & --- & X & X \\
+FR-03: Multi-Model AI Inference & X & --- & X & --- & X & X \\
+FR-04: Directional Spectral Guards & X & --- & X & --- & --- & X \\
+FR-05: WGS84 Geodesic Vectorization & X & --- & --- & X & --- & X \\
+FR-06: Interactive WebGL Cartography & X & X & X & --- & X & --- \\
+FR-07: Audit PDF \& IPCC Carbon Export & --- & --- & --- & X & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Detailed Use Case Specifications, Acceptance Tests, and Operational Constraints.}
+\label{tab:use_cases}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.16\textwidth}p{0.29\textwidth}p{0.29\textwidth}@{}}
+\toprule
+\textbf{UC ID \& Actor} & \textbf{Preconditions} & \textbf{Main Flow Summary} & \textbf{Acceptance Tests \& Constraints} \\
+\midrule
+UC-1: Detect Changes (Analyst) & Valid WGS84 AOI; T1/T2 dates selected. & Stream L2A COGs $\rightarrow$ SCL mask $\rightarrow$ Siamese + AlphaEarth + NDBI/NDVI guards $\rightarrow$ clip GeoJSON. & Test: 19/19 GT recalled, 0 Ctrl hits; Constraint: <2.0 s CPU, allow\_synthetic=False. \\
+UC-2: Inspect Layers (Analyst) & Completed inference or corridor load. & Toggle True Color, NDVI, NDBI, and posterior overlays on synchronized split-screen. & Test: 60 FPS WebGL pan/zoom; Constraint: WCAG 2.1 AA $\ge$4.5:1 contrast. \\
+UC-3: Verify 7 Models (Analyst) & Saudi benchmark scorecard loaded. & Compare 7 architectures (Pooled/Macro F1), inspect Grad-CAM++ \& 10-band attribution. & Test: Leaderboard matches scorecard JSON; Constraint: Zero synthetic tensors. \\
+UC-4: Carbon \& PDF (Auditor) & Vegetation/change polygons vectorized. & Compute IPCC 4-pool (AGB/BGB/SOC/Dead Wood) + $\Delta\text{LST}$ cooling $\rightarrow$ export PDF. & Test: PDF embeds STAC IDs \& WGS84 area; Constraint: Exact shapely AOI clip. \\
+UC-5: 2030 Forecast (Planner) & Multi-epoch 2017--2024 archive. & Run BFAST breakpoint slope detection $\rightarrow$ project 2030 urban contagion rings. & Test: Breakpoint p < 0.0001 verified; Constraint: Deterministic spline fit. \\
+UC-6: Pair Lab \& Alerts (Inspector) & Custom T1/T2 GeoTIFFs or Watchlist. & Upload custom pair or poll 5-day AWS STAC feed $\rightarrow$ flag threshold breaches. & Test: <2.0 s processing, $\le$500 MB RAM; Constraint: Pydantic schema check. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig11_use_case_uml.png}
+\caption{TerraShift AI Use Case UML Diagram (UC-1 through UC-6) with external actors.}
+\label{fig:uc_uml}
+\end{figure}
+
+\section{Functional and Non-Functional Requirements Specification}
+\label{sec:srs_fr_nfr}
+Tables 4.3 and 4.4 codify the seven SMART Functional Requirements (FR-01 through FR-07) and six Non-Functional Requirements (NFR-01 through NFR-06) governing TerraShift AI.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Functional Requirements Specification (FR-01 through FR-07).}
+\label{tab:fr_spec}
+\begin{tabular}{@{}p{0.10\textwidth}p{0.20\textwidth}p{0.50\textwidth}p{0.11\textwidth}@{}}
+\toprule
+\textbf{Req ID} & \textbf{Title} & \textbf{Functional Specification} & \textbf{Priority} \\
+\midrule
+FR-01 & Spatial AOI Delineation & Allow users to define an AOI via interactive map drawing, WGS84 bounding box coordinates, or predefined Saudi corridor presets. & Essential \\
+FR-02 & Bitemporal Data Acquisition & Query, stream, cloud-mask (SCL), and co-register authentic Sentinel-2 L2A COGs via AWS STAC v1.0.0 and AlphaEarth 64-D embeddings via GEE. & Essential \\
+FR-03 & Multi-Model Inference & Execute user-selectable change detection engines: TerraShift v6.0 Hybrid, v5.1 Tactical, Siamese U-Net, AlphaEarth, Dynamic World, and Spectral CVA. & Essential \\
+FR-04 & Directional Physical Guards & Apply electromagnetic guards ($\Delta\text{NDBI}$ $\ge$ +0.025, |$\Delta\text{NDVI}$| $\ge$ 0.12) to filter candidate masks and suppress hyper-arid desert false alarms. & Essential \\
+FR-05 & Geodesic Vectorization & Convert binary masks to RFC 7946 GeoJSON polygons, prune micro-artifacts (<3,500 $\text{m}^2$), clip to exact WGS84 AOI, and compute pyproj.Geod area. & Essential \\
+FR-06 & Interactive WebGL Cartography & Render hardware-accelerated 60 FPS MapLibre GL split-screen maps with spectral composite toggling and polygon inspection popups. & Essential \\
+FR-07 & Audit-Grade PDF \& Carbon Export & Generate verifiable PDF inspection dossiers embedding STAC scene IDs, geodesic metrics, IPCC Tier-1 4-pool carbon, and $\Delta\text{LST}$ cooling. & Essential \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Non-Functional Requirements Specification (NFR-01 through NFR-06).}
+\label{tab:nfr_spec}
+\begin{tabular}{@{}p{0.11\textwidth}p{0.22\textwidth}p{0.58\textwidth}@{}}
+\toprule
+\textbf{Req ID} & \textbf{Quality Attribute} & \textbf{Measurable Target \& Enforcement Gate} \\
+\midrule
+NFR-01 & CPU Compute Latency & Pure local inference and geodesic vectorization for a standard 25 $\text{km}^2$ corridor shall complete in <2.0 s on commodity CPU (verified: 1.485 s). \\
+NFR-02 & Memory Efficiency & Peak resident RAM footprint during full pipeline execution shall remain $\le$500 MB (verified: 301 MB). \\
+NFR-03 & Zero Cloud GPU Cost & Core platform inference and satellite ingestion shall incur \$0 recurring cloud GPU or commercial imagery fees. \\
+NFR-04 & End-to-End Type Safety & Enforce TypeScript strict mode (noImplicitAny, strictNullChecks) in Next.js 16 and Pydantic v2 runtime schema validation in FastAPI. \\
+NFR-05 & Accessibility (WCAG 2.1 AA) & Comply with W3C WCAG 2.1 AA \citep{wcag21}: $\ge$4.5:1 text contrast, semantic landmarks, full keyboard navigation, and prefers-reduced-motion. \\
+NFR-06 & CI \& Build Reliability & Zero ESLint/TypeScript warnings, clean Next.js production build, and 100\% passing automated tests (32 Pytest + 8 Vitest). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Context Diagram, Layered Architecture, and SSE Protocol}
+\label{sec:srs_architecture}
+Figure 4.1 illustrates the Level-0 System Context Diagram depicting data flows between the Geospatial Analyst, ESA Copernicus / AWS STAC, Google Earth Engine, the CPU-native Smart AI Processing Engine, and the Environmental \& Carbon Ledger. Internally, TerraShift AI implements a decoupled client-server architecture (Table 4.5) communicating over OpenAPI 3.1 REST and real-time Server-Sent Events (SSE) progress telemetry.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Decoupled Full-Stack Software Architecture and Subsystem Contracts.}
+\label{tab:architecture}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.23\textwidth}p{0.27\textwidth}p{0.18\textwidth}@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Technology Stack} & \textbf{Protocol / Contract} & \textbf{Latency Bound} \\
+\midrule
+Presentation Tier & Next.js 16 (React 19, TS Strict) & HTTP / REST / SSE Stream & < 50 ms TTFB \\
+Cartographic Engine & MapLibre GL (GPU WebGL) & RFC 7946 GeoJSON + Raster Tiles & 60 FPS Render \\
+Inference API Tier & Python 3.12 / FastAPI / Pydantic & OpenAPI 3.1 + RFC 7807 Errors & < 15 ms Routing \\
+STAC COG Streamer & rasterio / GDAL HTTP Range & OGC STAC v1.0.0 \citep{stac2023spec} & < 600 ms Window \\
+GEE Foundation Bridge & earthengine-api (OAuth2) & NPY Tensor Cache (no synthetic) & < 25 ms Cached \\
+Hybrid AI \& Guards & PyTorch 2.4 CPU + NumPy & 6-Band L2A + 64-D AlphaEarth & < 540 ms Compute \\
+Geodesic Vectorizer & shapely + pyproj.Geod & Exact WGS84 AOI Intersection & < 60 ms Vectorize \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig8_system_context_diagram.png}
+\caption{TerraShift AI Level-0 System Context Diagram showing external satellite feeds, AI processing engine, and carbon audit ledger.}
+\label{fig:system_context}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig12_sequence_dfd.png}
+\caption{(a) End-to-End Inference Sequence Diagram (SSE) and (b) Level-1 Data Flow Diagram (DFD).}
+\label{fig:seq_dfd}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig13_state_diagram.png}
+\caption{Pipeline State Transition Diagram showing SSE telemetry progression and RFC 7807 error guards.}
+\label{fig:state_diagram}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig14_class_er_diagrams.png}
+\caption{(a) Backend FastAPI \& ML Class Diagram and (b) Entity-Relationship (ER) Database Schema.}
+\label{fig:class_er}
+\end{figure}

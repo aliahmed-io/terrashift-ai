@@ -1,0 +1,33 @@
+\chapter{Introduction and Motivation}
+\label{ch:ch01_introduction_motivation}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 2 (10\%, CLO1)}\vspace{0.4cm}
+
+\section{National Strategic Context and Vision 2030}
+\label{sec:intro_context}
+The Kingdom of Saudi Arabia is executing one of the largest land-transformation programs in modern history under Saudi Vision 2030 \citep{vision2030ksa}. Flagship initiatives---including ROSHN master-planned residential communities in Riyadh, NEOM, Red Sea Global, Qiddiya, Diriyah Gate, and coastal urban corridors in Jeddah---are reshaping hundreds of square kilometers of desert, wadi, and coastal landscapes every year. Simultaneously, the Saudi Green Initiative (SGI) and the Ministry of Environment, Water and Agriculture (MEWA) are scaling urban afforestation, center-pivot agricultural oversight, and environmental compliance across arid basins, directly advancing UN Sustainable Development Goals SDG 9 (Industry, Innovation \& Infrastructure), SDG 11 (Sustainable Cities \& Communities), SDG 13 (Climate Action), and SDG 15 (Life on Land).
+
+Monitoring these vast territories through conventional field surveys or contracted drone flights costs roughly \$1,200 per $\text{km}^2$ and requires up to six weeks to schedule, fly, orthorectify, and audit. Open-access orbital constellations such as the European Space Agency (ESA) Copernicus Sentinel-2 mission provide free 10-meter multispectral imagery every five days across the entire Arabian Peninsula \citep{drusch2012sentinel2}. Yet turning raw orbital feeds into reliable, court-grade change intelligence remains an unsolved engineering challenge in hyper-arid environments.
+
+\section{Motivation: Why Global Satellite AI Fails in Arid Terrain}
+\label{sec:intro_motivation}
+Most state-of-the-art remote sensing change detection models are trained on temperate European, North American, or East Asian urban benchmarks where built concrete contrasts starkly against dark soil or green foliage. In hyper-arid Saudi terrains (surface albedo $\alpha > 0.45$), bare limestone plateaus, pale graded earthworks, and fresh concrete share nearly identical visible RGB reflectance. Furthermore, seasonal shifts in solar zenith angle, atmospheric dust aerosols, migrating sand dunes, and intermittent moisture in coastal sabkha mudflats cause dramatic radiometric swings between dates.
+
+Our empirical audit demonstrated that applying an untuned Siamese U-Net \citep{daudt2018fully} directly to 91.19 $\text{km}^2$ of Saudi terrain produces 114 false alarms (23.8\% Pooled F1). Even planetary-scale foundation models fail when deployed standalone: Google AlphaEarth V1 64-D embeddings \citep{brown2025alphaearth} generate 90 false alarms including 23 alerts inside undisturbed desert control zones (27.0\% Pooled F1), while Google Dynamic World V1 \citep{brown2022dynamicworld} misses 68.4\% of real desert grading events (19.7\% Pooled F1, 31.6\% Recall).
+
+\begin{tcolorbox}[terrabox,title={Core Engineering Motivation}]
+Municipal planners and environmental auditors in Saudi Arabia do not need another opaque black-box detector that floods dashboards with desert noise or requires expensive GPU clusters. They need a physics-guided, explainable, CPU-native platform that eliminates arid false alarms while preserving 100\% recall on genuine construction and agricultural transformations.
+\end{tcolorbox}
+
+\section{Evolution from Initial Concept to TerraShift AI v6.1}
+\label{sec:intro_evolution}
+TerraShift AI originated as a concept to ingest bi-temporal satellite imagery over user-defined coordinates, filter lighting variations, and quantify ground changes. Confronting authentic Saudi Sentinel-2 Level-2A and Google Earth Engine data drove the architecture to evolve into a disciplined two-tier system (v6.1):
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Tier 1 --- Strategic Annual Verification (TerraShift v6.0 Hybrid):} Fuses Siamese U-Net spatial boundaries with authenticated Google AlphaEarth V1 64-D embeddings and directional Sentinel-2 L2A spectral guards ($\Delta\text{NDBI}$ $\ge$ +0.025, |$\Delta\text{NDVI}$| $\ge$ 0.12), achieving 79.2\% Pooled F1 (82.5\% Macro F1) and 100\% Recall.
+  \item \textbf{Tier 2 --- 5-Day Tactical Autonomy (TerraShift v5.1 Tuned):} Operates directly on 5-day Copernicus Sentinel-2 L2A STAC streams with zero Google Earth Engine dependency (53.5\% Pooled / 64.1\% Macro F1, 100\% Recall, 0 desert control hits).
+  \item \textbf{Full-Stack Production Platform:} Seven interactive Next.js 16 + MapLibre GL workspaces backed by a FastAPI CPU inference engine (<1.5 s compute, 301 MB RAM, \$0 GPU cost), integrating BFAST 2030 forecasting and IPCC Tier-1 carbon/cooling valuation.
+\end{itemize}
+
+\section{Project Objectives and Report Organization}
+\label{sec:intro_objectives}
+The primary objectives of Senior Project I are to: (1) establish a viable Business Model Canvas, Feasibility Study, and project schedule (Phase 1); (2) formalize a CSE327 / IEEE 29148 Software Requirements Specification spanning personas, use cases, functional/non-functional requirements, and system context (Phase 2); (3) formulate and empirically validate a hybrid analytical model across four multi-biome Saudi corridors including a held-out generalization test (Phase 3); and (4) design an accessible, audit-ready UI/UX platform governed by rigorous ethical, management, and quality standards.

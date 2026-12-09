@@ -1,0 +1,87 @@
+\chapter{Problem Identification, Phase 1 System Analysis, and Working Criteria}
+\label{ch:ch03_problem_working_criteria_phase1}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 4 (10\%, CLO1.2 — Blackboard Phase 1)}\vspace{0.4cm}
+
+\section{Formal Problem Statement}
+\label{sec:prob_statement}
+Saudi municipal authorities, giga-project PMOs, and environmental agencies lack an affordable, automated, and scientifically verifiable software platform capable of detecting genuine urban construction and agricultural land-use changes across hyper-arid desert terrain without overwhelming human analysts with radiometric false alarms. Existing workflows either rely on slow, costly drone/manual surveys (\$1,200/$\text{km}^2$; 4--6 week turnaround) or global satellite AI products that exhibit unacceptable false-positive rates (>70\% false alerts) and miss bright desert grading events.
+
+\section{Phase 1 Business Model Canvas}
+\label{sec:phase1_bmc}
+Following Osterwalder and Pigneur's Business Model Canvas framework \citep{osterwalder2010business}, TerraShift AI is structured as a high-margin B2G/Enterprise SaaS and sovereign-deployment geospatial platform aligned with Saudi Vision 2030. Figure 3.1 presents the complete visual Business Model Canvas, and Table 3.1 details all nine strategic building blocks.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{TerraShift AI Nine-Block Business Model Canvas Specification.}
+\label{tab:bmc_blocks}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.68\textwidth}@{}}
+\toprule
+\textbf{BMC Block} & \textbf{TerraShift AI Operational Specification} \\
+\midrule
+1. Value Propositions & 91.2\% fewer desert false alarms; 5-day tactical + annual strategic audits; 95\% cost reduction \& 100x speedup vs. \$1,200/$\text{km}^2$ drone surveys; \$0 cloud GPU cost (1.485 s CPU); BFAST 2030 forecasts; IPCC Tier-1 carbon \& audit PDFs. \\
+2. Customer Segments & Giga-Project PMOs \& EPCs (ROSHN, NEOM, Red Sea Global, Qiddiya, Diriyah); Sovereign Urban Planners \& Ministries (RCRC, Amanat, MEWA, NCEC, SGI); ESG/Carbon Auditors (Verra, RVCM); Infrastructure Insurers. \\
+3. Channels & Direct Enterprise/B2G sales to Vision 2030 delivery units; Self-service Web Map Studio SaaS; Headless REST \& OGC STAC 1.0.0 API; ArcGIS Pro / QGIS plugins; LEAP, Cityscape \& COP Summits. \\
+4. Customer Relationships & Dedicated GIS solutions engineering; automated 5-day pass threshold alerts; tamper-evident PDF compliance dossiers; 99.9\% Enterprise SLA \& sovereign on-prem support. \\
+5. Revenue Streams & Tiered Annual SaaS: Pro (\$490/mo or \$24k/yr enterprise tier, 2.5k $\text{km}^2$), Enterprise (\$2,500+/mo or \$75k/yr, 15k $\text{km}^2$), Sovereign/Gov (\$250k+/yr unlimited); metered $\text{km}^2$ overage (\$0.75--\$2.50/$\text{km}^2$/mo); commercial tasking pass-through. \\
+6. Key Resources & Desert-calibrated Siamese U-Net weights; verified 91.19 $\text{km}^2$ Saudi multi-biome benchmark; Sentinel-2 lossless tile cache; CPU-optimized PyTorch/FastAPI inference stack; interdisciplinary CS \& geospatial team. \\
+7. Key Activities & Bi-temporal Siamese \& AlphaEarth hybrid R\&D; automated 5-day Sentinel-2 STAC ingestion; BFAST breakpoint modeling; IPCC 4-pool carbon \& $\Delta\text{LST}$ accounting; compliance dossier generation. \\
+8. Key Partners & ESA Copernicus Sentinel-2 \& AWS Open Data Earth Search; Google Earth Engine; Commercial tasking (Planet 3 m, Maxar 30 cm optional); KSA Sovereign Cloud (AWS Bahrain, GCP Dammam, CNTXT); KAUST/KACST. \\
+9. Cost Structure & R\&D and engineering (35--40\%); lightweight compute \& tile storage (25--30\%, drastically minimized by 301 MB CPU footprint); optional commercial tasking APIs (20--25\%); enterprise compliance \& ISO/SOC2/PDPL audits (10--15\%). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig7_business_model_canvas.png}
+\caption{TerraShift AI Strategic Business Model Canvas (Phase 1 System Analysis Deliverable).}
+\label{fig:bmc}
+\end{figure}
+
+\section{Phase 1 Multi-Dimensional Feasibility Study}
+\label{sec:phase1_feasibility}
+A five-dimensional Feasibility Study was conducted during Phase 1 (due September 24, 2026) to verify technical, economic, operational, legal, and schedule viability before committing to full-scale software engineering (Table 3.2).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{TerraShift AI Phase 1 Multi-Dimensional Feasibility Study Matrix.}
+\label{tab:feasibility}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.61\textwidth}p{0.13\textwidth}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Assessment Criteria \& Findings} & \textbf{Verdict} \\
+\midrule
+Technical Feasibility & Open Sentinel-2 L2A COGs (AWS STAC v1.0.0) and Google AlphaEarth V1 (GEE OAuth2) are publicly accessible. CPU-native PyTorch inference completes a 25 $\text{km}^2$ corridor in 1.485 s within 301 MB RAM, eliminating GPU bottlenecks. & HIGH (Verified) \\
+Economic Feasibility & Core infrastructure incurs \$0 recurring cloud GPU cost and \$0 imagery acquisition cost. Replaces ~\$1,200/$\text{km}^2$ drone surveys with automated sub-2-second telemetry (>95\% unit cost savings). Positive ROI within first municipal pilot. & HIGH (Verified) \\
+Operational Feasibility & Browser-based Next.js 16 + MapLibre GL platform requires zero desktop GIS installation. Unified Geospatial Analyst workflow serves planners, environmental auditors, and compliance officers with one-click PDF/GeoJSON outputs. & HIGH (Verified) \\
+Legal \& Regulatory & 10 m Sentinel-2 GSD cannot identify individuals or license plates (privacy-preserving by physics). Supports KSA PDPL \citep{sdaia2023pdpl} and sovereign air-gapped hosting in KSA cloud zones (GCP Dammam / CNTXT). Open ESA Copernicus license permits commercial use. & HIGH (Compliant) \\
+Schedule Feasibility & 16-week Fall 2026 semester roadmap decomposed into four phases (System Analysis, SRS \& Design, Implementation \& 7-Model Evaluation, Final Report \& Defense) with buffer around Midterm (10/21) and Phase 3 (12/06). & FEASIBLE (On Track) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Working Criteria and Defense Readiness Gates}
+\label{sec:working_criteria}
+To ensure objective engineering accountability, TerraShift AI enforces eight quantitative Working Criteria (Defense Readiness Gates 1--8, Table 3.3). No claim is accepted without reproducible empirical evidence and automated CI verification.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Quantitative Working Criteria and Defense Readiness Gating Matrix (v6.1).}
+\label{tab:working_criteria}
+\begin{tabular}{@{}p{0.11\textwidth}p{0.36\textwidth}p{0.20\textwidth}p{0.23\textwidth}@{}}
+\toprule
+\textbf{Gate} & \textbf{Working Criterion} & \textbf{Target Threshold} & \textbf{Verified v6.1 Result} \\
+\midrule
+Gate 1 & Production Build, TypeScript Strict \& Lint Sweep & 0 errors, 0 warnings & PASSED (0 warnings) \\
+Gate 2 & Automated Backend (Pytest) \& Frontend (Vitest) Tests & 100\% pass rate & PASSED (32 Py + 8 Web) \\
+Gate 3 & Reproducible 7-Model Multi-Paradigm Leaderboard & All 7 models evaluated & PASSED (79.2\% / 82.5\% F1) \\
+Gate 4 & Authentic Satellite Data Integrity (Zero Synthetic) & allow\_synthetic=False & PASSED (Live STAC + GEE) \\
+Gate 5 & Multi-Biome Saudi Evaluation Coverage & $\ge$4 corridors, $\ge$80 $\text{km}^2$ & PASSED (4 corr., 91.19 $\text{km}^2$) \\
+Gate 6 & Arid Desert False-Alarm Suppression & $\ge$50\% FP reduction & PASSED (-91.2\%; 114$\rightarrow$10) \\
+Gate 7 & Zero-Tuning Held-Out Generalization (Al-Kharj) & Recall $\ge$80\%, 0 Ctrl & PASSED (100\% Recall, 84.2\% F1) \\
+Gate 8 & Pure Commodity CPU Compute \& Memory Footprint & <2.0 s, <500 MB RAM & PASSED (1.485 s, 301 MB) \\
+\bottomrule
+\end{tabular}
+\end{table}

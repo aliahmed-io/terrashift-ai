@@ -1,0 +1,194 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TerraShift AI — AI Day Student Poster Exhibition</title>
+<style>
+  :root {
+    --bg-top: #4b207f;
+    --bg-mid: #251354;
+    --bg-bot: #0b0926;
+    --cyan: #00e5ff;
+    --magenta: #ff2a85;
+    --card: rgba(16, 12, 46, 0.78);
+    --text: #f4f6fb;
+    --muted: #c9cdea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Inter, Arial, sans-serif;
+    background: #070518;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+  }
+  .poster {
+    position: relative;
+    width: 1200px;
+    height: 1700px;
+    padding: 56px 72px 56px;
+    background: #0b0926 url("poster_assets/bg.png") center / 100% 100% no-repeat;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+  }
+  .logos { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 16px; }
+  .logos img { height: 72px; width: auto; display: block; }
+  .logos .wsa { height: 64px; }
+  .center-logo { display: block; margin: 0 auto 8px; height: 128px; width: auto; }
+  header { text-align: center; padding-top: 8px; }
+  .badge {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    border-radius: 999px;
+    padding: 6px 20px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 34px; line-height: 1.2; font-weight: 800; }
+  .sub { margin-top: 8px; font-size: 18px; color: var(--muted); }
+
+  .row { display: grid; gap: 24px; }
+  .row-3 { grid-template-columns: repeat(3, 1fr); }
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    border-radius: 8px;
+    padding: 20px 24px;
+  }
+  .card::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    background: var(--magenta);
+    margin-bottom: 8px;
+  }
+  h2 { font-size: 24px; color: var(--cyan); margin-bottom: 16px; }
+  p, li { font-size: 16px; line-height: 1.5; color: var(--text); }
+  ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  li strong, p strong { color: var(--cyan); }
+  .top .card { min-height: 0; }
+  .bottom .card { min-height: 0; }
+  .mid { flex: 1; }
+  .gap-top { margin-top: 24px; }
+
+  .project-summary { font-size: 18px; }
+  .pilot-chart {
+    margin: 14px 0;
+    border: 1px solid #42416a;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .pilot-chart img { display: block; width: 100%; height: auto; }
+  .review-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .review-flow li {
+    background: rgba(0, 229, 255, 0.08);
+    border-radius: 6px;
+    padding: 11px 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .review-flow .arrow { padding: 0; background: none; color: var(--cyan); font-size: 23px; }
+  .team-gap { margin-top: 32px; }
+  .btn {
+    position: fixed; top: 8px; right: 8px; z-index: 9;
+    background: var(--cyan); color: #070518; border: 0; border-radius: 6px;
+    padding: 8px 16px; font-weight: 700; cursor: pointer;
+  }
+  @page { size: 1200px 1700px; margin: 0; }
+  @media print { .btn { display: none; } body { background: none; } .poster { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<button class="btn" onclick="window.print()">Print / Save as PDF</button>
+<div class="poster">
+  <header>
+    <div class="logos">
+      <img src="poster_assets/ai-caravan.png" alt="AI Caravan" />
+      <img src="poster_assets/ieee-cs-80.png" alt="IEEE Computer Society 80" />
+      <img src="poster_assets/region8.png" alt="IEEE Computer Society Region 8" />
+      <img class="wsa" src="poster_assets/ieee-wsa.png" alt="IEEE Western Saudi Arabia Section" />
+    </div>
+    <img class="center-logo" src="poster_assets/effat-ai.png" alt="Effat Center for Artificial Intelligence" />
+    <div class="badge">AI DAY STUDENT POSTER EXHIBITION</div>
+    <h1>TerraShift AI: Finding Real Land Changes From Satellite Images</h1>
+    <p class="sub">A simple AI tool that spots new buildings and construction in the desert.</p>
+  </header>
+
+  <section class="row row-3 top">
+    <div class="card">
+      <h2>Abstract</h2>
+      <p>TerraShift AI uses satellite pictures to find land that has really changed. We tested it on four areas in Saudi Arabia. It found every changed site and cut false alarms by 91.2%.</p>
+    </div>
+    <div class="card">
+      <h2>Introduction</h2>
+      <p>Cities grow, but satellite photos also change with seasons, sand and light. This makes many false alarms. Our goal is a tool that finds real change, makes few mistakes, and runs on a normal computer.</p>
+    </div>
+    <div class="card">
+      <h2>Methods</h2>
+      <p>We compare two satellite photos taken at different times. A neural network (Siamese U-Net) marks what changed. Simple rules remove errors caused by sand and weather. We tested 4 areas (91 km²) with 19 known changes, plus 4 no-change zones. The known changes were marked by hand by our team.</p>
+    </div>
+  </section>
+
+  <section class="card mid">
+    <h2>Project Description</h2>
+    <p class="project-summary">TerraShift compares Sentinel-2 images from two dates. It combines a Siamese U-Net with spectral checks and Google’s AlphaEarth embeddings to flag possible changes on a map for an analyst to review.</p>
+    <figure class="pilot-chart">
+      <img src="poster_assets/saudi-pilot-chart.svg" alt="Across four Saudi test areas, the untuned Siamese U-Net produced 114 false alarms and matched 18 of 19 team-labelled changes. The TerraShift Hybrid produced 10 false alarms, a 91.2% reduction, and matched 19 of 19 changes. False alarms include duplicate and unmatched alerts under standard event matching." />
+    </figure>
+    <ul class="review-flow" aria-label="Analyst workflow">
+      <li>Select an area and two dates</li>
+      <li class="arrow" aria-hidden="true">&rarr;</li>
+      <li>Review flagged changes</li>
+      <li class="arrow" aria-hidden="true">&rarr;</li>
+      <li>Prioritise sites for inspection</li>
+    </ul>
+  </section>
+
+  <section class="row row-3 bottom">
+    <div class="card">
+      <h2>Results and Conclusions</h2>
+      <ul>
+        <li><strong>TerraShift:</strong> 79.2% event F1</li>
+        <li><strong>Google AlphaEarth alone:</strong> 27.0%</li>
+        <li><strong>Google Dynamic World alone:</strong> 19.7%</li>
+        <li>0 alerts in 4 no-change zones.</li>
+        <li>Next step is testing on independently labelled sites.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>References</h2>
+      <ul>
+        <li>Daudt et al. (2018). Fully Convolutional Siamese Networks for Change Detection.</li>
+        <li>Google DeepMind. AlphaEarth Foundations.</li>
+        <li>Google. Dynamic World.</li>
+        <li>ESA. Sentinel-2 Level-2A.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Team Members</h2>
+      <p>Omar Ayyash (S22107722)<br/>Hamzah Majid (S23108336)</p>
+      <h2 class="team-gap">Supervisor Name</h2>
+      <p>Dr. Passent</p>
+    </div>
+  </section>
+</div>
+</body>
+</html>
+
+
+
+
+

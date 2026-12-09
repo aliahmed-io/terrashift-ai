@@ -1,0 +1,39 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{preamble.tex}
+
+\begin{document}
+\pagenumbering{roman}
+
+% Front Matter
+\input{frontmatter/title.tex}
+\input{frontmatter/executive_summary.tex}
+\input{frontmatter/rubric_compliance.tex}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+\input{frontmatter/abbreviations.tex}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% Chapters (100% Aligned to WrittenRubric.xlsx)
+\input{chapters/ch01_introduction_motivation.tex}
+\input{chapters/ch02_literature_review.tex}
+\input{chapters/ch03_problem_working_criteria_phase1.tex}
+\input{chapters/ch04_sw_design_requirements_phase2.tex}
+\input{chapters/ch05_analytical_model_results.tex}
+\input{chapters/ch06_ui_ux_design.tex}
+\input{chapters/ch07_project_management.tex}
+\input{chapters/ch08_ethical_professional_social.tex}
+\input{chapters/ch09_strengths_weaknesses.tex}
+\input{chapters/ch10_conclusions.tex}
+
+% IEEE References
+\newpage
+\addcontentsline{toc}{chapter}{References}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,79 @@
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=1.25in,right=1.0in,top=1.0in,bottom=1.0in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+
+\definecolor{navyblue}{HTML}{0D3373}
+\definecolor{saudigreen}{HTML}{127345}
+\definecolor{slateink}{HTML}{1E293B}
+\definecolor{softbg}{HTML}{F8FAFC}
+\definecolor{bordergray}{HTML}{CBD5E1}
+\definecolor{amberaccent}{HTML}{B45309}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slateink}\textsc{TerraShift AI --- Senior Project I Written Report}}
+\fancyhead[R]{\small\color{navyblue}\thepage}
+\fancyfoot[L]{\footnotesize\color{gray}Effat University $\cdot$ College of Engineering $\cdot$ CS Dept.}
+\fancyfoot[R]{\footnotesize\color{gray}Group 18 $\cdot$ Omar Ayyash \& Hamzah Majid}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.2pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\color{navyblue}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\color{saudigreen}}{\chaptertitlename\ \thechapter}{8pt}{\Huge\color{navyblue}}
+\titlespacing*{\chapter}{0pt}{10pt}{20pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{navyblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{slateink}}{\thesubsection}{0.7em}{}
+
+\tcbset{
+  terrabox/.style={
+    colback=softbg,
+    colframe=navyblue,
+    fonttitle=\bfseries\color{white},
+    colbacktitle=navyblue,
+    arc=2pt,
+    boxrule=0.8pt,
+    left=8pt,
+    right=8pt,
+    top=6pt,
+    bottom=6pt
+  }
+}
+
+\usepackage[numbers,sort&compress]{natbib}
+\bibliographystyle{IEEEtranN}
+
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=navyblue,citecolor=saudigreen,urlcolor=navyblue]{hyperref}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\R}{\mathbb{R}}

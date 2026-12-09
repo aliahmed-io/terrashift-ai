@@ -1,0 +1,45 @@
+\chapter{User Interface and User Experience (UI/UX) Design}
+\label{ch:ch06_ui_ux_design}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 7 (10\%, CLO2)}\vspace{0.4cm}
+
+\section{Information Architecture: Seven Production Web Workspaces}
+\label{sec:uiux_ia}
+TerraShift AI replaces complex desktop GIS workflows with a cohesive, zero-install web studio engineered in Next.js 16, React 19, Tailwind CSS, and GPU-accelerated MapLibre GL. Every route maps directly to a core persona workflow while preserving shared AOI state across modules (Table 6.1 and Figure 6.1).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{TerraShift AI Seven-Workspace Information Architecture and UX Capabilities.}
+\label{tab:workspaces}
+\begin{tabular}{@{}p{0.14\textwidth}p{0.22\textwidth}p{0.54\textwidth}@{}}
+\toprule
+\textbf{Route} & \textbf{Workspace Title} & \textbf{Primary UX Features \& User Value} \\
+\midrule
+/ & Main Dashboard Overview & Split-screen before/after comparison over Riyadh ROSHN Sedra, corridor selector, KPI telemetry cards, and live anomaly summary. \\
+/analyze & Spectral Map Studio & Interactive 60 FPS WebGL MapLibre GL canvas, custom AOI drawing, NDVI/NDBI spectral toggling, live SSE progress telemetry, and PDF/GeoJSON export. \\
+/benchmarks & Accuracy Leaderboard \& XAI & Interactive 7-model Saudi benchmark table, Grad-CAM++ \citep{chattopadhay2018gradcampp} visual attribution heatmaps, and 10-band spectral contribution bars. \\
+/timeline & Growth Trajectory \& 2030 & BFAST 2017--2024 breakpoint chart (+310\% slope detection), multi-epoch Sentinel-2 ledger, and 2030 urban contagion forecast map. \\
+/lab & Custom Pair Lab & Drag-and-drop bi-temporal satellite image upload, Siamese posterior visualization, and UTM centroid / area polygon inspection table. \\
+/carbon & Carbon \& Cooling Ledger & IPCC Tier-1 4-pool biomass breakdown (AGB, BGB, SOC, Dead Wood), thermal $\Delta\text{LST}$ canopy cooling overlay (-3.8 $^\circ\text{C}$), and net $\text{tCO}_2\text{e}$ sink. \\
+/watchlist & City Watchlist \& STAC & Continuous 5-day monitoring across 5 active Saudi corridors with OGC STAC 1.0.0 JSON manifest inspection and threshold breach alerts. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig9_ui_ux_workspaces.png}
+\caption{Production UI/UX visual showcase across all 7 TerraShift AI workspaces: (1) Main Dashboard, (2) Spectral Map Studio, (3) Accuracy Leaderboard \& XAI, (4) 2030 Growth Timeline, (5) Custom Pair Lab, (6) Carbon \& Cooling, and (7) City Watchlist.}
+\label{fig:uiux_workspaces}
+\end{figure}
+
+\section{Design System, Accessibility (WCAG 2.1 AA), and RTL Readiness}
+\label{sec:uiux_design_system}
+Visual cohesion and human-factors ergonomics are enforced systematically through a centralized TypeScript design-token module rather than ad-hoc inline styling:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{8pt Spatial Grid \& Responsive Scale:} All paddings, card gutters, and HUD overlays follow strict 8pt multiples (8, 16, 24, 32 px), scaling cleanly from 375 px mobile viewports to 4K municipal command-center monitors.
+  \item \textbf{Semantic Color Tokens \& Contrast:} High-contrast palette pairing deep Navy (\#0D3373), Saudi Emerald (\#127345), and Slate Ink (\#1E293B) on neutral surfaces (\#F8FAFC), verified at $\ge$4.5:1 text contrast ratio under W3C WCAG 2.1 Level AA \citep{wcag21}.
+  \item \textbf{Motion Discipline \& Reduced-Motion Support:} Transitions animate exclusively GPU-composited transform and opacity properties (0 layout thrashing) and honor prefers-reduced-motion media queries.
+  \item \textbf{Keyboard-First \& Arabic RTL Readiness:} Full Tab/Enter/Escape keyboard focus rings, ARIA live regions for SSE inference updates, and logical CSS properties (margin-inline, padding-inline) preparing seamless Arabic right-to-left localization for Saudi ministries.
+\end{itemize}

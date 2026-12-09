@@ -1,0 +1,114 @@
+\chapter{Analytical Model, Methodology, and Verified Saudi Benchmark Results}
+\label{ch:ch05_analytical_model_results}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 6 (10\%)}\vspace{0.4cm}
+
+\section{Two-Tier Hybrid Analytical Formulation}
+\label{sec:model_formulation}
+To resolve the fundamental tension between high-precision desert false-alarm rejection and rapid sub-monthly monitoring, TerraShift AI formalizes a two-tier analytical model built on a 10-step processing pipeline: (01) AWS STAC Sentinel-2 L2A ingestion, (02) GEE AlphaEarth 64-D extraction, (03) Dynamic World reference context, (04) Scene Classification Layer (SCL) cloud and cirrus masking, (05) physical spectral index derivation, (06) hybrid neural-foundation fusion, (07) connected-component geodesic vectorization, (08) localization-aware auditing, (09) IPCC Tier-1 carbon \& $\Delta\text{LST}$ estimation, and (10) PDF/GeoJSON dossier export.
+
+Given co-registered 6-band Sentinel-2 L2A Bottom-of-Atmosphere reflectance tensors X\_T1, X\_T2 in $\mathbb{R}^{6 \times H \times W}$ (Blue B02, Green B03, Red B04, NIR B08, SWIR-1 B11, SWIR-2 B12) and unit-normalized 64-D Google AlphaEarth annual embeddings E\_T1, E\_T2 in $\mathbb{R}^{64 \times H \times W}$, the physical spectral indices and foundation cosine distance are defined as:
+
+\begin{equation}
+\text{NDBI} = \frac{B_{11} - B_{08}}{B_{11} + B_{08} + \epsilon}, \qquad \text{NDVI} = \frac{B_{08} - B_{04}}{B_{08} + B_{04} + \epsilon}
+\end{equation}
+
+\begin{equation}
+D_{\text{AE}}(x,y) = 1 - \frac{\langle \mathbf{E}_{T_1}(x,y),\, \mathbf{E}_{T_2}(x,y) \rangle}{\norm{\mathbf{E}_{T_1}(x,y)}_2 \norm{\mathbf{E}_{T_2}(x,y)}_2}
+\end{equation}
+
+\begin{equation}
+\mathcal{M}_{\text{v6.0}}(x,y) = \mathbb{I}\!\left[\left(P_{\text{siam}}(x,y) \ge \tau_s\right) \land \left(D_{\text{AE}}(x,y) \ge \tau_a\right) \land \left(\Delta\text{NDBI} \ge +0.025 \;\lor\; \abs{\Delta\text{NDVI}} \ge 0.12\right)\right]
+\end{equation}
+
+\section{Exact WGS84 Geodesic Clipping and Localization-Aware Bipartite Evaluation}
+\label{sec:model_evaluation_protocol}
+Sentinel-2 L2A COGs are projected in UTM zones (EPSG:32637/32638). Naive reprojection of a WGS84 bounding box into UTM expands pixel window corners by ~0.2\% due to grid convergence, occasionally causing unclipped area percentages to exceed 100\%. TerraShift AI eliminates this geometric defect by clipping every vectorized polygon P against the exact analytic WGS84 AOI bounding box (P\_clip = P intersect Box(AOI)) before integrating ellipsoidal area on WGS84 via pyproj.Geod.
+
+To prevent models from gaming event metrics via sprawling blobs, evaluation uses a Localization-Aware Greedy 1-to-1 Bipartite Matching Protocol governed by Recall-on-Change (RoC = Area($P \cap G$) / Area(G)), Precision-on-Change (PoC = Area($P \cap G$) / Area(P)), and Parcel IoU. A polygon P matches reference parcel G if and only if physical coverage (Area($P \cap G$) $\ge$ 3,500 $\text{m}^2$ or RoC $\ge$ 0.08) and localization purity (PoC $\ge$ 0.15 and IoU $\ge$ 0.05, or PoC $\ge$ 0.30 for surgical sub-parcel detections) both hold. Both Pooled (Micro) and Corridor Macro-Averaged F1 are reported side-by-side for full transparency.
+
+\section{BFAST 2030 Trajectory Forecasting and IPCC Tier-1 Carbon Accounting}
+\label{sec:model_bfast_carbon}
+Beyond bi-temporal change masks, TerraShift AI models multi-year urban dynamics using BFAST harmonic breakpoint decomposition \citep{verbesselt2010bfast} over 2017--2024 Sentinel-2 composites to detect structural construction onset dates and project urban contagion rings through Vision 2030. For greening and agricultural corridors, net biomass gain is translated into verifiable carbon sequestration across four IPCC Tier-1 pools \citep{ipcc2019refinement} --- Above-Ground Biomass (AGB), Below-Ground Biomass (BGB), Soil Organic Carbon (SOC), and Dead Wood --- alongside thermal Urban Heat Island cooling ($\Delta\text{LST}$, achieving up to -3.8 $^\circ\text{C}$ canopy cooling and >142,000 $\text{tCO}_2\text{e}$ tracked).
+
+\section{Verified 7-Model Saudi Benchmark Results (91.19 $\text{km}^2$)}
+\label{sec:model_results}
+All seven competing model paradigms were evaluated head-to-head on authentic, unmodified Copernicus Sentinel-2 L2A and Google Earth Engine data (allow\_synthetic=False) across four Saudi corridors totaling 91.19 $\text{km}^2$ (19 ground-truth events + 4 Negative Control Zones): Riyadh ROSHN Sedra (17.88 $\text{km}^2$), Jeddah North Obhur (18.31 $\text{km}^2$), Al-Jouf Wadi As-Sirhan (26.82 $\text{km}^2$), and the frozen-hyperparameter held-out Al-Kharj Industrial corridor (28.18 $\text{km}^2$). Table 5.1 and Figures 5.1--5.6 present the complete empirical results.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Verified 7-Model Saudi Arabia Benchmark Leaderboard (91.19 $\text{km}^2$, 19 Events, Localization-Aware 1-to-1).}
+\label{tab:leaderboard}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.15\textwidth}p{0.07\textwidth}p{0.07\textwidth}p{0.07\textwidth}p{0.07\textwidth}p{0.07\textwidth}p{0.06\textwidth}p{0.07\textwidth}@{}}
+\toprule
+\textbf{Rank \& Model Architecture} & \textbf{Modality} & \textbf{Pooled P} & \textbf{Macro P} & \textbf{Recall} & \textbf{Pooled F1} & \textbf{Macro F1} & \textbf{FPs} & \textbf{Ctrl Hits} \\
+\midrule
+1. TerraShift v6.0 Hybrid & S2 6-Band + AE 64-D & 65.5\% & 70.1\% & 100.0\% & 79.2\% & 82.5\% & 10 & 0 \\
+2. TerraShift v5.1 Tactical & S2 L2A 6-Band (5-Day) & 36.5\% & 47.2\% & 100.0\% & 53.5\% & 64.1\% & 33 & 0 \\
+3. Google AlphaEarth V1 Alone & GEE AE V1 64-D & 15.9\% & 19.0\% & 89.5\% & 27.0\% & 31.4\% & 90 & 23 \\
+4. Spectral Physics Baseline & S2 L2A NDBI/NDVI & 15.4\% & 15.5\% & 94.7\% & 26.5\% & 26.7\% & 99 & 1 \\
+5. Untuned Siamese U-Net & S2 RGB Baseline & 13.7\% & 14.6\% & 94.7\% & 23.8\% & 25.3\% & 114 & 5 \\
+6. Google Dynamic World V1 & GEE DW LULC & 14.3\% & 24.7\% & 31.6\% & 19.7\% & 27.9\% & 36 & 6 \\
+7. AlphaEarth + DW Combined & GEE AE + DW & 13.3\% & 35.7\% & 21.1\% & 16.3\% & 25.9\% & 26 & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Per-Corridor Multi-Biome Performance Breakdown (TerraShift v6.0 Hybrid vs. Baselines).}
+\label{tab:per_corridor}
+\begin{tabular}{@{}p{0.27\textwidth}p{0.11\textwidth}p{0.11\textwidth}p{0.14\textwidth}p{0.14\textwidth}p{0.13\textwidth}@{}}
+\toprule
+\textbf{Saudi Corridor \& Biome} & \textbf{Area} & \textbf{GT Events} & \textbf{v6.0 Hybrid F1} & \textbf{Standalone AE F1} & \textbf{Ctrl Zone Hits} \\
+\midrule
+Riyadh ROSHN Sedra (Urban Earthworks) & 17.88 $\text{km}^2$ & 5 GT + 1 Ctrl & 83.3\% & 21.3\% & 0 (AE: 3) \\
+Jeddah North Obhur (Coastal / Sabkha) & 18.31 $\text{km}^2$ & 5 GT + 1 Ctrl & 90.9\% & 28.6\% & 0 (AE: 9) \\
+Al-Jouf Wadi As-Sirhan (Center-Pivot Ag) & 26.82 $\text{km}^2$ & 5 GT + 1 Ctrl & 71.4\% & 44.4\% & 0 (AE: 1) \\
+Al-Kharj Industrial [HELD-OUT Zero-Tune] & 28.18 $\text{km}^2$ & 4 GT + 1 Ctrl & 84.2\% & 31.4\% & 0 (AE: 10) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig5_leaderboard_pooled_vs_macro.png}
+\caption{Pooled vs. Macro Event F1 and False Alarm / Negative Control Zone comparison across all 7 models.}
+\label{fig:leaderboard}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig6_localization_sensitivity_curve.png}
+\caption{Localization strictness sensitivity sweep across four matching regimes (Relaxed, Standard, Moderate, Strict) and per-corridor precision.}
+\label{fig:sensitivity}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig1_riyadh_multimodal_plate.png}
+\caption{Multi-modal forensic plate: Riyadh ROSHN Sedra (17.88 $\text{km}^2$) showing L2A T1/T2, $\Delta\text{NDBI}$, Siamese posterior, AlphaEarth cosine distance, and v6.0 verified overlay.}
+\label{fig:riyadh}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig2_jeddah_multimodal_plate.png}
+\caption{Multi-modal forensic plate: Jeddah North Obhur coastal corridor (18.31 $\text{km}^2$) achieving 90.9\% F1 with zero coastal sabkha false alarms.}
+\label{fig:jeddah}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig3_aljouf_multimodal_plate.png}
+\caption{Multi-modal forensic plate: Al-Jouf Wadi As-Sirhan center-pivot irrigated agriculture (26.82 $\text{km}^2$).}
+\label{fig:aljouf}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig4_alkharj_heldout_plate.png}
+\caption{Multi-modal forensic plate: Held-out Al-Kharj Industrial corridor (28.18 $\text{km}^2$, zero hyperparameter tuning) achieving 84.2\% Hybrid F1 and 100\% Recall.}
+\label{fig:alkharj}
+\end{figure}

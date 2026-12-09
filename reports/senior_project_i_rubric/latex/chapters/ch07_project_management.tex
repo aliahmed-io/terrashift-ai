@@ -1,0 +1,59 @@
+\chapter{Project Management, Schedule, and Risk Governance}
+\label{ch:ch07_project_management}
+\noindent{\small\color{saudigreen}\textbf{Rubric Alignment:} Technical Criterion 9 (5\% — Blackboard Phase 1 Gantt Chart)}\vspace{0.4cm}
+
+\section{Semester Schedule, Milestones, and Gantt Chart}
+\label{sec:pm_gantt}
+Project execution follows a disciplined 16-week iterative lifecycle aligned strictly with Effat University's Senior Project I Blackboard milestones (Fall 2026: September 1 through December 16, 2026). Figure 7.1 displays the complete project Gantt chart highlighting every graded LMS submission gate: Business Model Canvas \& Gantt Chart (09/17), Feasibility Study (09/24), Midterm Exam \& Gate Review (10/21), Term Paper (11/26), Phase 3 Implementation \& Benchmark Verification (12/06), Final Written Report (12/13), and Final Defense Presentation (12/16).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig10_project_gantt_chart.png}
+\caption{TerraShift AI Senior Project I Schedule and LMS Milestone Gantt Chart (Fall 2026).}
+\label{fig:gantt}
+\end{figure}
+
+\section{Team Organization and RACI Responsibility Matrix}
+\label{sec:pm_raci}
+Clear ownership across research, machine learning, full-stack engineering, and academic governance is codified in the RACI matrix (Table 7.1), where R = Responsible, A = Accountable, C = Consulted, and I = Informed.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Group 18 Team Roles and RACI Responsibility Matrix.}
+\label{tab:raci}
+\begin{tabular}{@{}p{0.39\textwidth}p{0.17\textwidth}p{0.17\textwidth}p{0.17\textwidth}@{}}
+\toprule
+\textbf{Work Package / Deliverable} & \textbf{Omar Ayyash (S22107722)} & \textbf{Hamzah Majid (S23108336)} & \textbf{Dr. Passent (Supervisor)} \\
+\midrule
+Phase 1: Business Model, Feasibility \& Gantt & R / A & R & C / I \\
+Phase 2: CSE327 SRS, Personas \& Use Cases & R / A & R & C \\
+STAC L2A \& GEE AlphaEarth Data Pipeline & R / A & C & I \\
+Siamese U-Net, Physical Guards \& 7-Model Eval & R / A & R & C \\
+Next.js 16 / MapLibre GL 7-Workspace UI/UX & R / A & R & I \\
+Saudi Ground-Truth Labeling \& Poster / Defense & R & R / A & C / A \\
+Final Written Report \& Rubric Verification & R / A & R & A (Evaluator) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Risk Register and Mitigation Matrix}
+\label{sec:pm_risks}
+Proactive technical and operational risk management prevented schedule slips and eliminated silent data-quality failures throughout development (Table 7.2).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Project Risk Register, Severity Assessment, and Implemented Mitigations.}
+\label{tab:risks}
+\begin{tabular}{@{}p{0.27\textwidth}p{0.16\textwidth}p{0.47\textwidth}@{}}
+\toprule
+\textbf{Risk ID \& Description} & \textbf{Likelihood / Impact} & \textbf{Implemented Engineering Mitigation} \\
+\midrule
+R-01: GEE OAuth2 quota or API downtime during defense & Medium / High & Verified local GEE disk cache + hard allow\_synthetic=False guard + Tier-2 5-day STAC autonomy requiring zero GEE calls. \\
+R-02: Cloud cover or dust storms over target dates & High / Medium & Automated Sentinel-2 SCL cloud masking + $\pm$30-day STAC temporal window expansion fallback. \\
+R-03: UTM vs. WGS84 area distortion (>100\% AOI) & Medium / High & Exact shapely.box(*aoi\_bbox) geometric clipping + pyproj.Geod WGS84 ellipsoidal area integration. \\
+R-04: Laptop CPU memory overflow or slow inference & Medium / High & Windowed COG HTTP Range streaming + PyTorch CPU float32 optimization keeping latency at 1.485 s and RAM at 301 MB. \\
+\bottomrule
+\end{tabular}
+\end{table}
