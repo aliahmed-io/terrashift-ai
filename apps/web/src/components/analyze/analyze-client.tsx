@@ -41,7 +41,7 @@ const SPECTRAL_LAYERS = [
   },
   {
     id: "split",
-    label: "Bi-Temporal Optical Split (2018 vs 2024)",
+    label: "Bi-Temporal Optical Split (2018 vs 2026)",
   },
   {
     id: "magma",

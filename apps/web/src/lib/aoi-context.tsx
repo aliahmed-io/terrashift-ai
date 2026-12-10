@@ -45,7 +45,7 @@ const AoiContext = createContext<AoiContextType | undefined>(undefined);
 export function AoiProvider({ children }: { children: React.ReactNode }) {
   const [activeAoi, setActiveAoiState] = useState<ActiveAoi | null>(null);
   const [activeCorridorId, setActiveCorridorIdState] = useState<CorridorId>("roshn");
-  const [activeYear, setActiveYear] = useState<number>(2024);
+  const [activeYear, setActiveYear] = useState<number>(2026);
   const [activeMonth, setActiveMonth] = useState<MonthLabel>("Jul");
   const [liveCorridor, setLiveCorridor] = useState<CorridorProfile>(CORRIDOR_PROFILES["roshn"]);
 

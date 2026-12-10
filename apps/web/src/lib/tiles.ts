@@ -6,7 +6,7 @@
 export const MIN_YEAR = 2017;
 export const MAX_YEAR = 2025;
 export const DEFAULT_YEAR_T1 = 2018;
-export const DEFAULT_YEAR_T2 = 2024;
+export const DEFAULT_YEAR_T2 = 2026;
 export const MAX_AOI_KM2 = 100.0;
 
 export interface HotspotPreset {

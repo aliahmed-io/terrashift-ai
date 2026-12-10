@@ -19,7 +19,7 @@ const MapCanvas = dynamic(() => import("@/components/map/map-canvas").then((m) =
 const CITY_EFFECTS = [
   {
     id: "split",
-    label: "Bi-Temporal Split (2018 / 2024)",
+    label: "Bi-Temporal Split (2018 / 2026)",
   },
   {
     id: "magma",

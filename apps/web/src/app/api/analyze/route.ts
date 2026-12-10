@@ -10,8 +10,8 @@ export const dynamic = "force-dynamic";
 const bodySchema = z
   .object({
     polygon: z.array(z.tuple([z.number(), z.number()])).min(3, { message: "Polygon must contain at least 3 vertices" }),
-    yearT1: z.number().int().min(2017).max(2025),
-    yearT2: z.number().int().min(2017).max(2025),
+    yearT1: z.number().int().min(2017).max(2026),
+    yearT2: z.number().int().min(2017).max(2026),
     threshold: z.number().min(0.1).max(0.9).optional().default(0.5),
     minAreaM2: z.number().min(100).max(1000000).optional().default(2000.0),
     modelType: z

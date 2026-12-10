@@ -15,10 +15,10 @@ export const dynamic = "force-dynamic";
 const bodySchema = z.object({
   corridorId: z.enum(["roshn", "wadi", "neom", "redsea", "rondonia"]).optional(),
   corridor_id: z.enum(["roshn", "wadi", "neom", "redsea", "rondonia"]).optional(),
-  yearT1: z.number().int().min(2017).max(2025).optional(),
-  year_t1: z.number().int().min(2017).max(2025).optional(),
-  yearT2: z.number().int().min(2017).max(2025).optional(),
-  year_t2: z.number().int().min(2017).max(2025).optional(),
+  yearT1: z.number().int().min(2017).max(2026).optional(),
+  year_t1: z.number().int().min(2017).max(2026).optional(),
+  yearT2: z.number().int().min(2017).max(2026).optional(),
+  year_t2: z.number().int().min(2017).max(2026).optional(),
   month: z.enum(TIMELINE_MONTHS as unknown as [MonthLabel, ...MonthLabel[]]).optional(),
   threshold: z.number().min(0.1).max(0.9).optional(),
 });

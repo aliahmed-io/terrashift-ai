@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({
   polygon: z.array(z.tuple([z.number(), z.number()])).min(3),
-  yearT1: z.number().int().min(2017).max(2025).optional(),
-  yearT2: z.number().int().min(2017).max(2025).optional(),
+  yearT1: z.number().int().min(2017).max(2026).optional(),
+  yearT2: z.number().int().min(2017).max(2026).optional(),
 });
 
 export async function POST(req: NextRequest) {

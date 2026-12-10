@@ -17,7 +17,7 @@ export const TIMELINE_MONTHS: readonly MonthLabel[] = [
   "Dec",
 ] as const;
 
-export const TIMELINE_YEARS: readonly number[] = [2018, 2019, 2020, 2021, 2022, 2023, 2024] as const;
+export const TIMELINE_YEARS: readonly number[] = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026] as const;
 
 export interface CorridorProfile {
   id: CorridorId;
@@ -249,7 +249,7 @@ const MONTH_MODIFIERS: Record<MonthLabel, number> = {
 };
 
 export function getTemporalModifier(year: number, month: MonthLabel): number {
-  const yearFactor = 0.55 + ((year - 2018) / 6) * 0.45;
+  const yearFactor = 0.55 + ((Math.min(year, 2026) - 2018) / 8) * 0.45;
   const monthFactor = MONTH_MODIFIERS[month] ?? 1.0;
   return yearFactor * monthFactor;
 }
