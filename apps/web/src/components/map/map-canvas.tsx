@@ -244,6 +244,55 @@ function applyBasemapMode(map: maplibregl.Map | null, mode: "s2" | "mapbox") {
   }
 }
 
+function clipImageToPolygon(
+  imageUrl: string,
+  bbox: [number, number, number, number],
+  polygon: [number, number][] | null,
+): Promise<string> {
+  if (!polygon || polygon.length < 3 || typeof document === "undefined") {
+    return Promise.resolve(imageUrl);
+  }
+  const [minLon, minLat, maxLon, maxLat] = bbox;
+  const lonSpan = maxLon - minLon;
+  const latSpan = maxLat - minLat;
+  if (lonSpan <= 0 || latSpan <= 0) {
+    return Promise.resolve(imageUrl);
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const maxDim = 1024;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const w = Math.max(1, Math.round((img.naturalWidth || 512) * scale));
+      const h = Math.max(1, Math.round((img.naturalHeight || 512) * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(imageUrl);
+        return;
+      }
+
+      ctx.beginPath();
+      polygon.forEach(([lon, lat], idx) => {
+        const x = ((lon - minLon) / lonSpan) * w;
+        const y = ((maxLat - lat) / latSpan) * h;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => resolve(imageUrl);
+    img.src = imageUrl;
+  });
+}
+
 function mountOrUpdateDiagnosticOverlay(
   map: maplibregl.Map | null,
   resolvedImageUrl?: string,
@@ -765,18 +814,25 @@ export function MapCanvas({
       };
 
       map.on("mouseup", finishVertexDrag);
+      window.addEventListener("mouseup", finishVertexDrag);
+      window.addEventListener("blur", finishVertexDrag);
+      cleanupWindowDrag = () => {
+        window.removeEventListener("mouseup", finishVertexDrag);
+        window.removeEventListener("blur", finishVertexDrag);
+      };
 
       if (resolvedBlobUrlRef.current) {
         mountOrUpdateDiagnosticOverlay(
           map,
           resolvedBlobUrlRef.current,
-          effectBboxRef.current,
+          computeBboxFromPolygon(polygonRef.current, effectBboxRef.current),
           showEffectOverlayRef.current,
           effectOpacityRef.current,
         );
       }
     });
 
+    let cleanupWindowDrag: (() => void) | undefined;
     mapRef.current = map;
 
     const ro = new ResizeObserver(() => {
@@ -785,6 +841,7 @@ export function MapCanvas({
     ro.observe(containerRef.current);
 
     return () => {
+      cleanupWindowDrag?.();
       ro.disconnect();
       map.remove();
       mapRef.current = null;
@@ -808,14 +865,19 @@ export function MapCanvas({
     if (cached && retryCounter === 0) {
       resolvedBlobUrlRef.current = cached.blobUrl;
       updateStatus(cached.origin === "ml-engine" ? "ready" : "fallback", 1, cached.origin);
-      if (map) {
-        if (map.isStyleLoaded()) {
-          mountOrUpdateDiagnosticOverlay(map, cached.blobUrl, dynamicBbox, showEffectOverlay, effectOpacity);
-        } else {
-          map.once("load", () => {
-            mountOrUpdateDiagnosticOverlay(map, cached.blobUrl, dynamicBbox, showEffectOverlay, effectOpacity);
-          });
-        }
+      const targetBbox = computeBboxFromPolygon(polygonRef.current, effectBboxRef.current);
+      if (map && targetBbox) {
+        void clipImageToPolygon(cached.blobUrl, targetBbox, polygonRef.current).then((clippedUrl) => {
+          const m = mapRef.current;
+          if (!m) return;
+          if (m.isStyleLoaded()) {
+            mountOrUpdateDiagnosticOverlay(m, clippedUrl, targetBbox, showEffectOverlay, effectOpacity);
+          } else {
+            m.once("load", () => {
+              mountOrUpdateDiagnosticOverlay(m, clippedUrl, targetBbox, showEffectOverlay, effectOpacity);
+            });
+          }
+        });
       }
       return;
     }
@@ -851,13 +913,19 @@ export function MapCanvas({
         const latency = Math.max(1, Math.round(performance.now() - startMs));
         updateStatus(origin === "ml-engine" ? "ready" : "fallback", latency, origin);
 
+        const targetBbox = computeBboxFromPolygon(polygonRef.current, effectBboxRef.current);
+        const clippedUrl = targetBbox
+          ? await clipImageToPolygon(blobUrl, targetBbox, polygonRef.current)
+          : blobUrl;
+        if (cancelled) return;
+
         const currentMap = mapRef.current;
-        if (currentMap) {
+        if (currentMap && targetBbox) {
           if (currentMap.isStyleLoaded()) {
             mountOrUpdateDiagnosticOverlay(
               currentMap,
-              blobUrl,
-              effectBboxRef.current,
+              clippedUrl,
+              targetBbox,
               showEffectOverlayRef.current,
               effectOpacityRef.current,
             );
@@ -865,8 +933,8 @@ export function MapCanvas({
             currentMap.once("load", () => {
               mountOrUpdateDiagnosticOverlay(
                 currentMap,
-                blobUrl,
-                effectBboxRef.current,
+                clippedUrl,
+                targetBbox,
                 showEffectOverlayRef.current,
                 effectOpacityRef.current,
               );
@@ -890,14 +958,20 @@ export function MapCanvas({
     };
   }, [effectRasterUrl, showEffectOverlay, retryCounter, updateStatus]);
 
-  // Update overlay coordinates or opacity immediately when polygon bbox or opacity changes
+  // Update clipped overlay immediately when polygon, bbox, or opacity changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !map.isStyleLoaded()) return;
-    if (resolvedBlobUrlRef.current && showEffectOverlay) {
-      mountOrUpdateDiagnosticOverlay(map, resolvedBlobUrlRef.current, dynamicBbox, showEffectOverlay, effectOpacity);
-    }
-  }, [dynamicBbox, showEffectOverlay, effectOpacity]);
+    if (!resolvedBlobUrlRef.current || !showEffectOverlay || !dynamicBbox) return;
+    let cancelled = false;
+    void clipImageToPolygon(resolvedBlobUrlRef.current, dynamicBbox, polygon).then((clippedUrl) => {
+      if (cancelled) return;
+      mountOrUpdateDiagnosticOverlay(map, clippedUrl, dynamicBbox, showEffectOverlay, effectOpacity);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [polygon, dynamicBbox, showEffectOverlay, effectOpacity]);
 
   useEffect(() => {
     if (!zoomActionsRef) return;

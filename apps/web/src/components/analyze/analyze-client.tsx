@@ -240,7 +240,23 @@ export function AnalyzeClient() {
 
   const displayTitle = activeCorridorId === "roshn" ? "Wadi Hanifah Canopy" : activeCorridor.name;
 
-  const spectralRows = WADI_SPECTRAL_ROWS.map((r) => {
+  const toneColorMap = {
+    emerald: "bg-[#22b567]",
+    amber: "bg-[#f39223]",
+    crimson: "bg-[#e94235]",
+  } as const;
+
+  const sourceRows =
+    activeCorridor.anomalyRows.length > 0
+      ? activeCorridor.anomalyRows.map((r) => ({
+          val: r.baseVal,
+          distM: r.baseAreaHa,
+          pct: r.pct,
+          color: toneColorMap[r.tone],
+        }))
+      : WADI_SPECTRAL_ROWS;
+
+  const spectralRows = sourceRows.map((r) => {
     const threshMod = 1 + (0.45 - threshold) * 0.35;
     const modVal = Math.min(0.92, Math.max(0.02, r.val * temporalModifier * threshMod));
     const modDist = Math.max(25, Math.round(r.distM * temporalModifier * threshMod * Math.sqrt(areaScaleRatio)));
